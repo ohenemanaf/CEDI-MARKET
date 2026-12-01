@@ -33,9 +33,23 @@ import {
 } from './icons.jsx';
 import './styles.css';
 import './recording.css';
+import './jiji-page.css';
 
 const improved = !location.pathname.startsWith(`${import.meta.env.BASE_URL}baseline`);
 const cities = ['Accra', 'Kumasi', 'Tamale', 'Tema'];
+
+function emptyFilters(category = '') {
+  return {
+    category,
+    cities: [],
+    excludedCities: [],
+    minimum: '',
+    maximum: '',
+    discount: 'any',
+    verifiedOnly: false,
+    query: ''
+  };
+}
 
 const sidebarCategoriesWithSubs = [
   {
@@ -469,51 +483,92 @@ function GreenHeader({
   );
 }
 
-function SidebarWithFlyout({ activeCategory, onSelectCategory, draft, setDraft, apply, reset, categoryRef }) {
+function FilterSidebar({
+  activeCategory,
+  onSelectCategory,
+  draft,
+  onChange,
+  onApply,
+  onReset,
+  improved
+}) {
   const [hoveredCat, setHoveredCat] = useState(null);
 
   function toggleCity(city, checked) {
-    setDraft((current) => ({
-      ...current,
+    onChange({
       cities: checked
-        ? [...new Set([...current.cities, city])]
-        : current.cities.filter((selectedCity) => selectedCity !== city),
+        ? [...new Set([...draft.cities, city])]
+        : draft.cities.filter((selectedCity) => selectedCity !== city),
       excludedCities: checked
-        ? current.excludedCities.filter((excludedCity) => excludedCity !== city)
-        : current.excludedCities
-    }));
+        ? draft.excludedCities.filter((excludedCity) => excludedCity !== city)
+        : draft.excludedCities
+    });
   }
+
+  function excludeCity(city, checked) {
+    onChange({
+      excludedCities: checked
+        ? [...new Set([...draft.excludedCities, city])]
+        : draft.excludedCities.filter((excludedCity) => excludedCity !== city),
+      cities: checked
+        ? draft.cities.filter((selectedCity) => selectedCity !== city)
+        : draft.cities
+    });
+  }
+
+  const activeCat = sidebarCategoriesWithSubs.find(
+    (cat) => cat.name.toLowerCase() === activeCategory.toLowerCase()
+  );
+
+  const categoryList = sidebarCategoriesWithSubs.map((cat) => {
+    const isSelected = activeCategory.toLowerCase() === cat.name.toLowerCase();
+    return (
+      <li key={cat.name} className="cat-list-item" onMouseEnter={() => setHoveredCat(cat)}>
+        <button
+          type="button"
+          className={`cat-btn ${isSelected ? 'active' : ''}`}
+          onClick={() => onSelectCategory(cat.name)}
+        >
+          <span className="cat-icon-wrap">{cat.icon}</span>
+          <div className="cat-text-wrap">
+            <span className="cat-main-title">{cat.name}</span>
+            <span className="cat-ad-count">{cat.count}</span>
+          </div>
+          <span className="cat-chevron">›</span>
+        </button>
+      </li>
+    );
+  });
 
   return (
     <aside className="jiji-sidebar-wrap" onMouseLeave={() => setHoveredCat(null)}>
-      <div className="sidebar-card categories-card-relative">
-        <ul className="sidebar-cat-list">
-          {sidebarCategoriesWithSubs.map((cat) => {
-            const isSelected = activeCategory.toLowerCase() === cat.name.toLowerCase();
-            return (
-              <li
-                key={cat.name}
-                className="cat-list-item"
-                onMouseEnter={() => setHoveredCat(cat)}
-              >
-                <button
-                  type="button"
-                  className={`cat-btn ${isSelected ? 'active' : ''}`}
-                  onClick={() => onSelectCategory(cat.name)}
-                >
-                  <span className="cat-icon-wrap">{cat.icon}</span>
-                  <div className="cat-text-wrap">
-                    <span className="cat-main-title">{cat.name}</span>
-                    <span className="cat-ad-count">{cat.count}</span>
-                  </div>
-                  <span className="cat-chevron">›</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      <section className="sidebar-card categories-card-relative">
+        {activeCat && activeCat.subs ? (
+          <>
+            <div className="jiji-subcat-title">{activeCat.name}</div>
+            <ul className="jiji-subcat-list">
+              {activeCat.subs.map((sub) => (
+                <li key={sub.name}>
+                  <button
+                    type="button"
+                    className="jiji-subcat-btn"
+                    onClick={() => onSelectCategory(sub.name)}
+                  >
+                    <span>{sub.name}</span>
+                    <span className="jiji-subcat-count">{sub.count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <details className="jiji-all-cats">
+              <summary>All categories</summary>
+              <ul className="sidebar-cat-list">{categoryList}</ul>
+            </details>
+          </>
+        ) : (
+          <ul className="sidebar-cat-list">{categoryList}</ul>
+        )}
 
-        {/* Flyout Subcategory Menu (Matching Recording Frames 2 & 3!) */}
         {hoveredCat && hoveredCat.subs && (
           <div className="subcat-flyout-panel" onMouseEnter={() => setHoveredCat(hoveredCat)}>
             <div className="flyout-header">
@@ -539,30 +594,23 @@ function SidebarWithFlyout({ activeCategory, onSelectCategory, draft, setDraft, 
             </ul>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Filter Card for HCI usability test */}
-      <div className="sidebar-card filter-box-card">
-        <div className="filter-head-row">
+      <section className="sidebar-card jiji-filter-card">
+        <div className="jiji-filter-head">
           <h3>Filter Results</h3>
-          <button type="button" className="text-reset-btn" onClick={reset}>
+          <button type="button" className="text-reset-btn" onClick={onReset}>
             Reset
           </button>
         </div>
 
-        <form
-          id="filters"
-          onSubmit={(e) => {
-            e.preventDefault();
-            apply();
-          }}
-        >
-          <label htmlFor="category">Category</label>
+        <div className="jiji-filter-block">
+          <h4>Category</h4>
           <select
-            id="category"
-            ref={categoryRef}
+            className="jiji-filter-select"
+            aria-label="Category"
             value={draft.category}
-            onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+            onChange={(event) => onChange({ category: event.target.value })}
           >
             <option value="">All Categories</option>
             <option value="Fashion">Fashion &amp; Shoes</option>
@@ -573,53 +621,177 @@ function SidebarWithFlyout({ activeCategory, onSelectCategory, draft, setDraft, 
             <option value="Home & furniture">Home &amp; Furniture</option>
             <option value="Babies & Kids">Babies &amp; Kids</option>
           </select>
+        </div>
 
-          <fieldset>
-            <legend>Location</legend>
-            <div id="locations">
+        <div className="jiji-filter-block">
+          <h4>Location</h4>
+          <div className="jiji-filter-options">
+            {cities.map((city) => (
+              <label key={city} className="loc-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={draft.cities.includes(city)}
+                  onChange={(event) => toggleCity(city, event.target.checked)}
+                />
+                <span>{city}</span>
+              </label>
+            ))}
+          </div>
+          <details className="jiji-exclude-block">
+            <summary>Exclude locations</summary>
+            <div className="jiji-filter-options">
               {cities.map((city) => (
                 <label key={city} className="loc-checkbox-label">
                   <input
                     type="checkbox"
-                    checked={draft.cities.includes(city)}
-                    onChange={(e) => toggleCity(city, e.target.checked)}
+                    checked={draft.excludedCities.includes(city)}
+                    onChange={(event) => excludeCity(city, event.target.checked)}
                   />
-                  <span>{city}</span>
+                  <span>Not in {city}</span>
                 </label>
               ))}
             </div>
-          </fieldset>
+          </details>
+        </div>
 
-          <fieldset>
-            <legend>Seller</legend>
-            <label className="loc-checkbox-label">
-              <input
-                type="checkbox"
-                checked={Boolean(draft.verifiedOnly)}
-                onChange={(e) => setDraft({ ...draft, verifiedOnly: e.target.checked })}
-              />
-              <span>Demo-verified sellers only</span>
-            </label>
-            <small className="verification-demo-note">Sample status only; this is not a real identity check.</small>
-          </fieldset>
+        <div className="jiji-filter-block">
+          <h4>Discount</h4>
+          <div className="jiji-filter-options">
+            {[['any', 'Show all'], ['with', 'With discount'], ['without', 'Without discount']].map(([value, label]) => (
+              <label key={value} className="loc-checkbox-label">
+                <input
+                  type="radio"
+                  name="discount"
+                  checked={(draft.discount || 'any') === value}
+                  onChange={() => onChange({ discount: value })}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
 
-          <label htmlFor="maximum">Max Price (GH₵)</label>
-          <input
-            id="maximum"
-            type="number"
-            min="0"
-            step="any"
-            placeholder="e.g. 3000"
-            value={draft.maximum}
-            onChange={(e) => setDraft({ ...draft, maximum: e.target.value })}
-          />
+        <div className="jiji-filter-block">
+          <h4>Price, GH₵</h4>
+          <div className="jiji-price-fields">
+            <input
+              type="number"
+              min="0"
+              step="any"
+              placeholder="min"
+              aria-label="Minimum price"
+              value={draft.minimum}
+              onChange={(event) => onChange({ minimum: event.target.value })}
+            />
+            <span aria-hidden="true">–</span>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              placeholder="max"
+              aria-label="Maximum price"
+              value={draft.maximum}
+              onChange={(event) => onChange({ maximum: event.target.value })}
+            />
+          </div>
+        </div>
 
-          <button id="apply" type="submit" className="green-apply-btn">
-            Apply Filters
-          </button>
-        </form>
-      </div>
+        <div className="jiji-filter-block">
+          <h4>Verified sellers</h4>
+          <label className="loc-checkbox-label">
+            <input
+              type="checkbox"
+              checked={Boolean(draft.verifiedOnly)}
+              onChange={(event) => onChange({ verifiedOnly: event.target.checked })}
+            />
+            <span>Verified sellers only</span>
+          </label>
+          <p className="jiji-filter-note">
+            Sample status only; this is not a real identity check.
+          </p>
+        </div>
+
+        {!improved && (
+          <div className="jiji-filter-apply">
+            <button type="button" className="green-apply-btn" onClick={onApply}>
+              Apply filters
+            </button>
+          </div>
+        )}
+      </section>
     </aside>
+  );
+}
+
+function FilterChips({ filters, onRemove, onClear }) {
+  const chips = [];
+
+  if (filters.category) {
+    chips.push({ key: 'category', label: filters.category, patch: { category: '' } });
+  }
+  filters.cities.forEach((city) => {
+    chips.push({
+      key: `city-${city}`,
+      label: city,
+      patch: { cities: filters.cities.filter((item) => item !== city) }
+    });
+  });
+  (filters.excludedCities || []).forEach((city) => {
+    chips.push({
+      key: `exclude-${city}`,
+      label: `Not in ${city}`,
+      patch: { excludedCities: filters.excludedCities.filter((item) => item !== city) }
+    });
+  });
+  if (filters.minimum !== '' && filters.minimum !== undefined) {
+    chips.push({
+      key: 'minimum',
+      label: `From GH₵ ${number.format(Number(filters.minimum))}`,
+      patch: { minimum: '' }
+    });
+  }
+  if (filters.maximum !== '' && filters.maximum !== undefined) {
+    chips.push({
+      key: 'maximum',
+      label: `Up to GH₵ ${number.format(Number(filters.maximum))}`,
+      patch: { maximum: '' }
+    });
+  }
+  if (filters.discount === 'with') {
+    chips.push({ key: 'discount', label: 'With discount', patch: { discount: 'any' } });
+  }
+  if (filters.discount === 'without') {
+    chips.push({ key: 'discount', label: 'Without discount', patch: { discount: 'any' } });
+  }
+  if (filters.verifiedOnly) {
+    chips.push({ key: 'verified', label: 'Verified sellers', patch: { verifiedOnly: false } });
+  }
+  if (filters.query) {
+    chips.push({ key: 'query', label: `“${filters.query}”`, patch: { query: '' } });
+  }
+
+  return (
+    <div className="jiji-chips-row" aria-label="Active filters">
+      <span className="jiji-chips-label">Filters:</span>
+      {chips.length === 0 && <span className="jiji-chips-empty">None applied</span>}
+      {chips.map((chip) => (
+        <span key={chip.key} className="jiji-chip">
+          {chip.label}
+          <button
+            type="button"
+            aria-label={`Remove ${chip.label} filter`}
+            onClick={() => onRemove(chip.patch)}
+          >
+            ×
+          </button>
+        </span>
+      ))}
+      {chips.length > 0 && (
+        <button type="button" className="jiji-chip-clear" onClick={onClear}>
+          Clear all
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -1824,6 +1996,15 @@ function Footer() {
               </span>
             ))}
           </div>
+          <div className="study-version-links">
+            <span>Study version:</span>
+            <a href={`${import.meta.env.BASE_URL}baseline/`} aria-current={!improved ? 'page' : undefined}>
+              Baseline
+            </a>
+            <a href={`${import.meta.env.BASE_URL}improved/`} aria-current={improved ? 'page' : undefined}>
+              Improved
+            </a>
+          </div>
           <div className="copyright-text">
             © 2026 Jiji.com.gh
           </div>
@@ -1835,22 +2016,8 @@ function Footer() {
 
 function App() {
   const [query, setQuery] = useState('');
-  const [catalogMode, setCatalogMode] = useState('vehicles');
-  const [draft, setDraft] = useState({
-    category: 'Vehicles',
-    cities: [],
-    excludedCities: [],
-    maximum: '',
-    verifiedOnly: false
-  });
-  const [filters, setFilters] = useState({
-    category: 'Vehicles',
-    cities: [],
-    excludedCities: [],
-    maximum: '',
-    verifiedOnly: false,
-    query: ''
-  });
+  const [draft, setDraft] = useState(emptyFilters('Vehicles'));
+  const [filters, setFilters] = useState(emptyFilters('Vehicles'));
   const [sort, setSort] = useState('recent');
   const [viewState, setViewState] = useState({ view: 'home', item: null }); // 'home' | 'product' | 'store' | 'profile'
   const [userListings, setUserListings] = useState([]);
@@ -1898,6 +2065,22 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function changeDraft(patch) {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    if (improved) setFilters((current) => ({ ...current, ...next }));
+  }
+
+  function applyFilters() {
+    setFilters((current) => ({ ...current, ...draft }));
+  }
+
+  function clearFilter(patch) {
+    if ('query' in patch) setQuery(patch.query);
+    setFilters((current) => ({ ...current, ...patch }));
+    setDraft((current) => ({ ...current, ...patch }));
+  }
+
   function handlePublishAd(ad) {
     const listing = {
       ...ad,
@@ -1918,23 +2101,10 @@ function App() {
       }
     };
     setUserListings((current) => [...current, listing]);
-    setCatalogMode('all');
     setQuery('');
-    setDraft({
-      category: ad.category,
-      cities: [],
-      excludedCities: [],
-      maximum: '',
-      verifiedOnly: false
-    });
-    setFilters({
-      category: ad.category,
-      cities: [],
-      excludedCities: [],
-      maximum: '',
-      verifiedOnly: false,
-      query: ''
-    });
+    const next = emptyFilters(ad.category);
+    setDraft(next);
+    setFilters(next);
     setViewState({ view: 'home', item: null });
     window.history.replaceState({}, '', window.location.pathname + window.location.search);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1942,59 +2112,27 @@ function App() {
 
   function resetFilters() {
     setQuery('');
-    setCatalogMode('all');
-    setDraft({ category: '', cities: [], excludedCities: [], maximum: '', verifiedOnly: false });
-    setFilters({ category: '', cities: [], excludedCities: [], maximum: '', verifiedOnly: false, query: '' });
-  }
-
-  function selectCatalogMode(mode) {
-    setCatalogMode(mode);
-    setQuery('');
-    const category = mode === 'vehicles' ? 'Vehicles' : '';
-    setDraft({ category, cities: [], excludedCities: [], maximum: '', verifiedOnly: false });
-    setFilters({ category, cities: [], excludedCities: [], maximum: '', verifiedOnly: false, query: '' });
+    setDraft(emptyFilters(''));
+    setFilters(emptyFilters(''));
   }
 
   function submitSearch() {
     const nextQuery = query.trim();
-    setFilters((current) => ({
-      ...current,
-      category: nextQuery ? '' : current.category,
-      cities: draft.cities,
-      excludedCities: draft.excludedCities,
-      verifiedOnly: draft.verifiedOnly,
+    const nextFilters = {
+      ...filters,
+      ...draft,
+      category: nextQuery ? '' : draft.category,
       query: nextQuery
-    }));
-    if (nextQuery) setDraft((current) => ({ ...current, category: '' }));
-  }
-
-  function updateExcludedCity(city, excluded) {
-    const updateLocations = (current) => {
-      const excludedCities = excluded
-        ? [...new Set([...current.excludedCities, city])]
-        : current.excludedCities.filter((excludedCity) => excludedCity !== city);
-      return {
-        ...current,
-        excludedCities,
-        cities: excluded ? current.cities.filter((selectedCity) => selectedCity !== city) : current.cities
-      };
     };
-    setDraft(updateLocations);
-    setFilters(updateLocations);
-  }
-
-  function updateVerifiedOnly(verifiedOnly) {
-    setDraft((current) => ({ ...current, verifiedOnly }));
-    setFilters((current) => ({ ...current, verifiedOnly }));
+    setFilters(nextFilters);
+    setDraft((current) => ({ ...current, category: nextFilters.category }));
   }
 
   const allListings = [...listings, ...userListings];
-  const catalogListings = catalogMode === 'fashion'
-    ? allListings
-      .filter((listing) => listing.feed === 'fashion')
-      .sort((a, b) => a.feedOrder - b.feedOrder)
-    : allListings;
-  const matches = findListings(catalogListings, filters, sort);
+  const matches = findListings(allListings, filters, sort);
+  const resultsLabel = filters.query
+    ? `“${filters.query}”`
+    : (filters.category || 'All ads');
 
   return (
     <div className="jiji-app-container">
@@ -2015,9 +2153,6 @@ function App() {
         onOpenSignIn={() => setSignInOpen(true)}
         onOpenPostAd={() => handleOpenPostAd()}
         currentView={messagesOpen ? 'messages' : viewState.view}
-        isCatalogDefault={viewState.view === 'home' && (
-          catalogMode === 'fashion' || filters.category === 'Vehicles'
-        )}
       />
 
       {/* View 1: Product Detail View (Exact from Frame 11/12/18) */}
@@ -2061,185 +2196,79 @@ function App() {
           items={allListings}
           onBack={handleReturnToMarketplace}
           onBrowse={(category) => {
-            setCatalogMode('all');
-            setDraft({ category, cities: [], excludedCities: [], maximum: '', verifiedOnly: false });
-            setFilters({ category, cities: [], excludedCities: [], maximum: '', verifiedOnly: false, query: '' });
+            const next = emptyFilters(category);
+            setDraft(next);
+            setFilters(next);
             handleReturnToMarketplace();
           }}
           onPostAd={() => handleOpenPostAd()}
         />
       )}
 
-      {/* View 4: Home & Search Results View (Exact from Frame 1, 6 & 8) */}
-      {viewState.view === 'home' && (
-        <>
-          {/* Black Friday Promo Banner with Search (Frame 6) */}
-          {(catalogMode === 'vehicles' || catalogMode === 'fashion') && <section className="jiji-blackfriday-hero">
-            <div className="wrap">
-              <h1 className="hero-bf-title">Save big this Black Friday! Up to 70% off</h1>
-              <div className="hero-search-inline">
-                <select
-                  value={draft.cities.length > 1 ? 'multiple' : draft.cities[0] || ''}
-                  onChange={(e) => setDraft((current) => ({
-                    ...current,
-                    cities: e.target.value ? [e.target.value] : [],
-                    excludedCities: e.target.value
-                      ? current.excludedCities.filter((city) => city !== e.target.value)
-                      : current.excludedCities
-                  }))}
-                >
-                  <option value="">All Ghana</option>
-                  {cities.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-                <input
-                  type="search"
-                  placeholder="I am looking for..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      submitSearch();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  className="btn-hero-search"
-                  onClick={submitSearch}
-                >
-                  <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2.5" fill="none">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </section>}
+            {viewState.view === 'home' && (
+        <main className="wrap jiji-page">
+          <nav className="jiji-breadcrumb" aria-label="Breadcrumb">
+            <a href={import.meta.env.BASE_URL}>Jiji</a>
+            <span aria-hidden="true">/</span>
+            <span>{matches.length} results for {resultsLabel} in Ghana</span>
+          </nav>
 
-          <main className="wrap jiji-main-layout">
-            {/* Left Sidebar with Subcategories Flyout */}
-            <SidebarWithFlyout
-              activeCategory={catalogMode === 'fashion' ? 'Fashion' : filters.category}
-              onSelectCategory={(val) => {
-                setCatalogMode('all');
-                setDraft({ ...draft, category: val });
-                setFilters({ ...filters, category: val });
+          <div className="jiji-page-grid">
+            <FilterSidebar
+              activeCategory={filters.category}
+              onSelectCategory={(value) => {
+                setQuery('');
+                const next = emptyFilters(value);
+                setDraft(next);
+                setFilters(next);
               }}
               draft={draft}
-              setDraft={setDraft}
-              apply={() => {
-                setCatalogMode('all');
-                setFilters({ ...filters, ...draft });
-              }}
-              reset={resetFilters}
-              categoryRef={categoryRef}
+              onChange={changeDraft}
+              onApply={applyFilters}
+              onReset={resetFilters}
+              improved={improved}
             />
 
             <section className="jiji-results-section">
-              {(catalogMode === 'vehicles' || catalogMode === 'fashion') && (
-                <div className="home-action-pills-row">
-                  {homeQuickPills.map((pill) => (
-                    <button
-                      key={pill.label}
-                      type="button"
-                      className="action-pill-btn"
-                      style={{ backgroundColor: pill.bg, borderColor: pill.border, color: pill.color }}
-                      onClick={() => handleOpenInfo(pill.view)}
-                    >
-                      <span className="action-pill-icon">{pill.icon}</span>
-                      <span className="action-pill-label">{pill.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <h1 className="jiji-page-title">{resultsLabel} in Ghana</h1>
 
-              {/* Optional Black Friday banner shown in Frame 8 */}
-              {catalogMode === 'all' && filters.category === 'Fashion' && (
-                <div className="save-big-banner-strip">
-                  <img src={imagePath('18.jpg')} alt="Fashion collection" />
-                </div>
-              )}
-
-              <div className="results-control-row">
-                <div className="results-title-group">
-                  <h2>{catalogMode !== 'all' || !filters.category || filters.category === 'Vehicles' ? 'Trending ads' : filters.category}</h2>
-                  {improved && <span className="results-badge-count">{matches.length} ads</span>}
-                  <div className="catalog-feed-switch" role="group" aria-label="Featured catalog">
-                    <button
-                      type="button"
-                      className={catalogMode === 'vehicles' ? 'active' : ''}
-                      aria-pressed={catalogMode === 'vehicles'}
-                      onClick={() => selectCatalogMode('vehicles')}
-                    >
-                      Vehicles
-                    </button>
-                    <button
-                      type="button"
-                      className={catalogMode === 'fashion' ? 'active' : ''}
-                      aria-pressed={catalogMode === 'fashion'}
-                      onClick={() => selectCatalogMode('fashion')}
-                    >
-                      Fashion
-                    </button>
-                  </div>
-                </div>
-
-                <div className="results-filter-controls">
-                  <details className="listing-filter-menu">
-                    <summary>
-                      More filters{filters.excludedCities.length ? ` (${filters.excludedCities.length})` : ''}
-                    </summary>
-                    <div className="listing-filter-popover">
-                      <fieldset>
-                        <legend>Exclude locations</legend>
-                        <div className="toolbar-location-options">
-                          {cities.map((city) => (
-                            <label key={city} className="loc-checkbox-label">
-                              <input
-                                type="checkbox"
-                                checked={filters.excludedCities.includes(city)}
-                                onChange={(event) => updateExcludedCity(city, event.target.checked)}
-                              />
-                              <span>{city}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </fieldset>
-                      <label className="loc-checkbox-label toolbar-verified-filter">
-                        <input
-                          type="checkbox"
-                          checked={filters.verifiedOnly}
-                          onChange={(event) => updateVerifiedOnly(event.target.checked)}
-                        />
-                        <span>Demo-verified sellers only</span>
-                      </label>
-                      <p>Verification statuses are sample data, not identity checks.</p>
-                    </div>
-                  </details>
-                  <label className="sort-dropdown-label">
-                    <span>Sort:</span>
-                    <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                      <option value="recent">Newest</option>
-                      <option value="low">Lowest price</option>
-                      <option value="high">Highest price</option>
-                    </select>
-                  </label>
-                  <button type="button" className="btn-view-toggle active" title="Grid view">
-                    ▦
-                  </button>
-                </div>
+              <div className="jiji-promo-banner" role="img" aria-label="Black Friday sale: up to 70% off">
+                <span className="promo-kicker">BLACK FRIDAY</span>
+                <strong className="promo-title">SAVE BIG</strong>
+                <span className="promo-badge">
+                  UP TO
+                  <b>70%</b>
+                </span>
               </div>
 
-              {/* Product Cards Grid */}
-              <MasonryProductGrid items={matches} onOpen={handleOpenProduct} />
+              <div className="jiji-sort-row">
+                <span className="jiji-results-meta">{matches.length} ads</span>
+                <label className="jiji-sort-control">
+                  <span>Sort</span>
+                  <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                    <option value="recent">Newest</option>
+                    <option value="low">Lowest price</option>
+                    <option value="high">Highest price</option>
+                  </select>
+                </label>
+                <button type="button" className="jiji-grid-toggle" title="Grid view" aria-label="Grid view">
+                  ▦
+                </button>
+              </div>
+
+              {improved && (
+                <FilterChips filters={filters} onRemove={clearFilter} onClear={resetFilters} />
+              )}
+
+              {matches.length > 0
+                ? <MasonryProductGrid items={matches} onOpen={handleOpenProduct} />
+                : <p className="jiji-empty">No ads match these filters yet. Try clearing one.</p>}
             </section>
-          </main>
-        </>
+          </div>
+        </main>
       )}
 
-      {/* Modals from recording */}
+{/* Modals from recording */}
       <SignInModal isOpen={signInOpen} onClose={() => setSignInOpen(false)} />
       <MessagesDrawer isOpen={messagesOpen} onClose={() => setMessagesOpen(false)} />
 

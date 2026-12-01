@@ -19,7 +19,8 @@ export function findListings(listings, filters, sort) {
     const matchesCategory = !filters.category || (() => {
       const cat = filters.category.toLowerCase();
       const listCat = (listing.category || '').toLowerCase();
-      if (cat === listCat) return true;
+      const listSub = (listing.subCategory || '').toLowerCase();
+      if (cat === listCat || cat === listSub) return true;
       if (cat === "men's bags" || cat === 'bags') {
         return (
           listCat === 'fashion' &&
@@ -41,9 +42,16 @@ export function findListings(listings, filters, sort) {
     const matchesCity = !filters.cities.length || filters.cities.includes(listing.city);
     const matchesExcludedCity = !(filters.excludedCities || []).includes(listing.city);
     const matchesPrice = filters.maximum === '' || listing.price <= Number(filters.maximum);
+    const matchesMinimum = !filters.minimum || listing.price >= Number(filters.minimum);
+    const discounted = Boolean(listing.discount) || Boolean(listing.oldPrice && listing.oldPrice > listing.price);
+    const matchesDiscount =
+      !filters.discount ||
+      filters.discount === 'any' ||
+      (filters.discount === 'with' ? discounted : !discounted);
     const matchesSeller = !filters.verifiedOnly || isSellerVerified(listing);
 
-    return matchesQuery && matchesCategory && matchesCity && matchesExcludedCity && matchesPrice && matchesSeller;
+    return matchesQuery && matchesCategory && matchesCity && matchesExcludedCity &&
+      matchesPrice && matchesMinimum && matchesDiscount && matchesSeller;
   });
 
   if (sort === 'low') matches.sort((a, b) => a.price - b.price);

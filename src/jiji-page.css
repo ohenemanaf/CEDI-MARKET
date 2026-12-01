@@ -1,0 +1,494 @@
+/* Jiji-style results page */
+
+.jiji-app-container .jiji-page {
+  width: min(1584px, calc(100% - 48px));
+  padding: 18px 0 56px;
+}
+
+.jiji-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #7a8b90;
+  font-size: 13px;
+}
+
+.jiji-breadcrumb a {
+  color: #5d7076;
+  text-decoration: none;
+}
+
+.jiji-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.jiji-page-grid {
+  display: grid;
+  grid-template-columns: 326px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.jiji-page-title {
+  margin: 0 0 14px;
+  color: #2f4147;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.jiji-promo-banner {
+  height: 150px;
+  margin: 0 0 14px;
+  overflow: hidden;
+  background: #101a13;
+  border-radius: 10px;
+}
+
+.jiji-promo-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jiji-sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.jiji-results-meta {
+  margin-right: auto;
+  color: #6c7f84;
+  font-size: 13px;
+}
+
+.jiji-sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #5b6e73;
+  font-size: 13px;
+}
+
+.jiji-sort-control select {
+  height: 40px;
+  padding: 0 28px 0 12px;
+  color: #46595e;
+  background: #fff;
+  border: 1px solid #dbe4e7;
+  border-radius: 6px;
+  font-size: 13.5px;
+}
+
+.jiji-grid-toggle {
+  width: 40px;
+  height: 40px;
+  color: #48605f;
+  background: #fff;
+  border: 1px solid #dbe4e7;
+  border-radius: 6px;
+  font-size: 19px;
+  line-height: 1;
+}
+
+/* Active filter chips (improved variant) */
+.jiji-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin: 0 0 14px;
+}
+
+.jiji-chips-label {
+  color: #687b80;
+  font-size: 13px;
+}
+
+.jiji-chips-empty {
+  color: #8b9a9e;
+  font-size: 13px;
+}
+
+.jiji-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px 5px 12px;
+  color: #0c5f2a;
+  background: #e7f6ec;
+  border: 1px solid #b9e2c6;
+  border-radius: 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.jiji-chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: #0c5f2a;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jiji-chip button:hover {
+  color: #fff;
+  background: #0c5f2a;
+}
+
+.jiji-chip-clear {
+  padding: 0;
+  color: #0a7a2e;
+  background: none;
+  border: 0;
+  font-size: 12.5px;
+  text-decoration: underline;
+}
+
+/* Filter rail */
+.jiji-filter-card {
+  margin-top: 14px;
+}
+
+.jiji-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf1f2;
+}
+
+.jiji-filter-head h3 {
+  margin: 0;
+  color: #33474c;
+  font-size: 17px;
+}
+
+.jiji-filter-block {
+  padding: 14px 18px;
+  border-bottom: 1px solid #edf1f2;
+}
+
+.jiji-filter-block h4 {
+  margin: 0 0 10px;
+  color: #3d5257;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.jiji-filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.jiji-filter-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  color: #45595e;
+  background: #fff;
+  border: 1px solid #d5dfe2;
+  border-radius: 6px;
+  font-size: 13.5px;
+}
+
+.jiji-price-fields {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.jiji-price-fields input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #45595e;
+  background: #fff;
+  border: 1px solid #d5dfe2;
+  border-radius: 6px;
+  font-size: 13.5px;
+}
+
+.jiji-filter-note {
+  margin: 9px 0 0;
+  color: #859398;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.jiji-filter-apply {
+  padding: 14px 18px 18px;
+}
+
+.jiji-filter-apply .green-apply-btn {
+  width: 100%;
+}
+
+.jiji-exclude-block {
+  margin-top: 10px;
+}
+
+.jiji-exclude-block summary {
+  color: #6a7e83;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.jiji-exclude-block .jiji-filter-options {
+  margin-top: 9px;
+}
+
+.jiji-page .jiji-masonry-grid {
+  --masonry-columns: 3;
+}
+
+.jiji-empty {
+  padding: 40px 18px;
+  color: #6d8085;
+  background: #fff;
+  border: 1px dashed #d5e0e3;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.study-version-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 0;
+  color: #b9c7cb;
+  font-size: 12px;
+}
+
+.study-version-links a {
+  color: #dff3e4;
+  text-decoration: none;
+}
+
+.study-version-links a[aria-current="page"] {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (max-width: 1120px) {
+  .jiji-page-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .jiji-page .jiji-masonry-grid {
+    --masonry-columns: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .jiji-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jiji-page .jiji-masonry-grid {
+    --masonry-columns: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .jiji-page {
+    padding-top: 12px;
+  }
+
+  .jiji-page-title {
+    font-size: 21px;
+  }
+
+  .jiji-promo-banner {
+    height: 110px;
+  }
+
+  .jiji-page .jiji-masonry-grid {
+    --masonry-columns: 1;
+  }
+}
+
+
+/* jiji-style subcategory rail */
+.jiji-subcat-title {
+  padding: 14px 18px 6px;
+  color: #33474c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.jiji-subcat-list {
+  margin: 0;
+  padding: 0 0 10px;
+  list-style: none;
+}
+
+.jiji-subcat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  padding: 8px 18px;
+  color: #4a5f64;
+  background: none;
+  border: 0;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.jiji-subcat-btn:hover {
+  color: #0a7a2e;
+  background: #f4faf5;
+}
+
+.jiji-subcat-count {
+  color: #89999d;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.jiji-all-cats {
+  border-top: 1px solid #edf1f2;
+}
+
+.jiji-all-cats summary {
+  padding: 12px 18px;
+  color: #5f7378;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* built SAVE BIG banner */
+.jiji-promo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  height: 150px;
+  margin: 0 0 14px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.07), transparent 45%),
+    radial-gradient(circle at 86% 82%, rgba(255, 255, 255, 0.05), transparent 42%),
+    linear-gradient(100deg, #101a13 0%, #17251b 55%, #1e3325 100%);
+  border-radius: 10px;
+}
+
+.promo-kicker {
+  color: #d8f36a;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+.promo-title {
+  color: #fff;
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.promo-badge {
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  padding: 7px 15px;
+  color: #1b1b1b;
+  background: #ffd400;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  transform: rotate(-6deg);
+}
+
+.promo-badge b {
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* mobile: keep filters reachable, drop the long category rail */
+@media (max-width: 900px) {
+  .jiji-sidebar-wrap {
+    display: block;
+  }
+
+  .jiji-sidebar-wrap .categories-card-relative {
+    display: none;
+  }
+
+  .jiji-filter-card {
+    margin: 0 0 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .jiji-promo-banner {
+    gap: 18px;
+    height: 110px;
+  }
+
+  .promo-kicker {
+    font-size: 11px;
+  }
+
+  .promo-title {
+    font-size: 34px;
+  }
+
+  .promo-badge {
+    padding: 5px 10px;
+  }
+
+  .promo-badge b {
+    font-size: 18px;
+  }
+
+  .green-search-form {
+    width: min(190px, 48vw);
+  }
+
+  .green-jiji-logo {
+    width: 48px;
+  }
+
+  .hamburger-btn {
+    width: 34px;
+  }
+
+  .sell-button-orange {
+    min-width: 58px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .green-topbar-inner {
+    gap: 6px;
+  }
+
+  .jiji-app-container .wrap {
+    width: calc(100% - 20px);
+  }
+}

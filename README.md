@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. Visit `/baseline/` for the standard filter form or `/improved/` for the same form with visible, removable filters and a result count. Both versions use the same listings and matching rules.
+Open the Vite URL shown in the terminal. Visit `/baseline/` for the standard filter form or `/improved/` for the same form with visible, removable filters and a live result count. Both versions use the same listings, matching rules and jiji.com.gh-style layout: green header with search, category rail, filter sidebar with Location, Discount, Price and Verified sellers, and a three-column results grid.
+
+The two versions differ only in how filtering is applied. Baseline stages every edit in the sidebar and commits it with **Apply filters**. Improved applies each edit immediately and shows the active filters as removable chips above the results.
 
 Use `npm run build` to produce a static site in `dist/`. Use `npm run preview` to serve that build locally.
 
