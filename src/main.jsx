@@ -34,7 +34,7 @@ import {
 import './styles.css';
 import './recording.css';
 
-const improved = !location.pathname.startsWith('/baseline');
+const improved = !location.pathname.startsWith(`${import.meta.env.BASE_URL}baseline`);
 const cities = ['Accra', 'Kumasi', 'Tamale', 'Tema'];
 
 const sidebarCategoriesWithSubs = [
@@ -205,12 +205,13 @@ const price = ({ price, period }) => 'GH₵ ' + number.format(price) + (period ?
 
 const imagePath = (image) => {
   if (typeof image === 'string') {
-    if (image.startsWith('/') || image.startsWith('data:') || image.startsWith('blob:') || image.startsWith('http')) {
+    if (image.startsWith('data:') || image.startsWith('blob:') || image.startsWith('http')) {
       return image;
     }
-    return '/images/' + image;
+    const path = image.replace(/^\/+/, '');
+    return `${import.meta.env.BASE_URL}${path.startsWith('images/') ? path : `images/${path}`}`;
   }
-  return '/images/' + image + '.webp';
+  return `${import.meta.env.BASE_URL}images/${image}.webp`;
 };
 
 const photo = (listing) => imagePath(listing.image);
@@ -375,7 +376,7 @@ function GreenHeader({
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <a className="green-jiji-logo" href="/" aria-label="Jiji Ghana Home">
+          <a className="green-jiji-logo" href={import.meta.env.BASE_URL} aria-label="Jiji Ghana Home">
             <JijiSvgLogo width={74} height={32} />
           </a>
           <form
@@ -406,10 +407,10 @@ function GreenHeader({
 
         <div className="topbar-right">
           <nav className="study-nav-green" aria-label="Study versions">
-            <a href="/baseline/" aria-current={!improved ? 'page' : undefined}>
+            <a href={`${import.meta.env.BASE_URL}baseline/`} aria-current={!improved ? 'page' : undefined}>
               Baseline
             </a>
-            <a href="/improved/" aria-current={improved ? 'page' : undefined}>
+            <a href={`${import.meta.env.BASE_URL}improved/`} aria-current={improved ? 'page' : undefined}>
               Improved
             </a>
           </nav>
@@ -449,7 +450,7 @@ function GreenHeader({
           </button>
 
           <button type="button" className="user-avatar-btn" title="Ohene Manaf" onClick={onOpenProfile}>
-            <img src="/images/25.jpg" alt="Ohene Manaf" />
+            <img src={imagePath('25.jpg')} alt="Ohene Manaf" />
           </button>
 
           <button type="button" className="sell-button-orange" onClick={onOpenPostAd}>
@@ -1155,7 +1156,7 @@ function SellerStoreView({ onBack, onOpenProduct }) {
         <div className="store-left-profile">
           <div className="store-profile-card">
             <div className="store-hex-avatar">
-              <img src="/images/20.jpg" alt="Osagyefo Prestige" />
+              <img src={imagePath('20.jpg')} alt="Osagyefo Prestige" />
             </div>
             <h2 className="store-name">OSAGYEFO PRESTIGE VENTURES</h2>
             <div className="store-badge-row">
@@ -1235,7 +1236,7 @@ function UserProfileView({ onBack, section = 'adverts' }) {
           </div>
 
           <div className="profile-user-img">
-            <img src="/images/25.jpg" alt="Ohene Manaf" />
+            <img src={imagePath('25.jpg')} alt="Ohene Manaf" />
           </div>
 
           <h2 className="profile-user-name">Ohene Manaf</h2>
@@ -2157,7 +2158,7 @@ function App() {
               {/* Optional Black Friday banner shown in Frame 8 */}
               {catalogMode === 'all' && filters.category === 'Fashion' && (
                 <div className="save-big-banner-strip">
-                  <img src="/images/18.jpg" alt="Fashion collection" />
+                  <img src={imagePath('18.jpg')} alt="Fashion collection" />
                 </div>
               )}
 
