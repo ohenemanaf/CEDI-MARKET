@@ -750,6 +750,13 @@
   line-height: 1.4;
 }
 
+@media (max-width: 900px) {
+  .listing-filter-popover {
+    right: auto;
+    left: 0;
+  }
+}
+
 .sort-dropdown-label {
   gap: 7px;
   color: #63757a;
